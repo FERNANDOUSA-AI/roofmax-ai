@@ -1,0 +1,47 @@
+{
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "geotiff": "^3.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-loading-skeleton": "^3.5.0",
+    "vinext": "^1.4.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.69.1",
+    "@cloudflare/workers-types": "^5.20261114.1",
+    "@eslint/js": "^9.39.5",
+    "@next/eslint-plugin-next": "^16.4.6",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-rsc": "^0.5.39",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2",
+    "vite": "^8.3.8",
+    "wrangler": "^4.162.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "name": "roofmax-ai",
+  "private": true,
+  "scripts": {
+    "build": "vinext build",
+    "db:generate": "drizzle-kit generate",
+    "dev": "vinext dev",
+    "lint": "eslint .",
+    "test": "npm run build && node --test tests/",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

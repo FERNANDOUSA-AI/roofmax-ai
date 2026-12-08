@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import "./oneprice-flyer.css";
+
+const INCLUDED = [
+  "Complete removal of existing shingles", "Disposal of old roofing materials", "Roof deck inspection",
+  "Synthetic underlayment", "Ice & water protection as required", "Starter shingles",
+  "GAF Lifetime Architectural Shingles", "Matching ridge cap shingles", "Flashing and pipe boots as applicable",
+  "Proper ventilation as applicable", "Professional installation", "Complete job-site cleanup", "Magnetic nail cleanup",
+];
+
+function loadImage(src: string) { return new Promise<HTMLImageElement>((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = src; }); }
+function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number, fill: string) { context.beginPath(); context.roundRect(x, y, width, height, radius); context.fillStyle = fill; context.fill(); }
+function wrapText(context: CanvasRenderingContext2D, value: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = 3) { const words = value.split(/\s+/); let line = "", row = 0; for (const word of words) { const test = `${line}${line ? " " : ""}${word}`; if (context.measureText(test).width > maxWidth && line) { context.fillText(line, x, y + row * lineHeight); line = word; row += 1; if (row >= maxLines - 1) break; } else line = test; } if (line && row < maxLines) context.fillText(line, x, y + row * lineHeight); }
+
+export async function createOnePriceFlyer(estimate: any) {
+  const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1920;
+  const context = canvas.getContext("2d"); if (!context) throw new Error("The flyer could not be created on this device.");
+  const blue = "#180cef", yellow = "#ffe72e", ink = "#142016", green = "#274d26", paper = "#f5f5ef";
+  context.fillStyle = paper; context.fillRect(0, 0, 1080, 1920); context.fillStyle = blue; context.fillRect(0, 0, 1080, 345);
+  try { const logo = await loadImage("/roofmax-logo-brand.png"); context.drawImage(logo, 54, 38, 330, 154); } catch {}
+  context.fillStyle = "#fff"; context.textAlign = "right"; context.font = "700 30px Arial"; context.fillText("THE ROOFMAX ONEPRICE™", 1025, 85);
+  context.fillStyle = yellow; context.font = "800 35px Arial"; context.fillText("ONE ROOF. ONE PRICE.", 1025, 135); context.fillText("NO SURPRISES.", 1025, 178);
+  context.fillStyle = "#fff"; context.font = "600 20px Arial"; context.fillText("Lifetime Architectural Shingles", 1025, 225); context.fillText("Professional Installation • Everything Upfront", 1025, 258);
+  roundedRect(context, 54, 375, 972, 206, 28, "#fff"); context.textAlign = "left"; context.fillStyle = green; context.font = "800 18px Arial"; context.fillText("PREPARED FOR", 90, 424);
+  context.fillStyle = ink; context.font = "800 42px Arial"; wrapText(context, estimate.customerName, 90, 475, 900, 46, 2);
+  context.fillStyle = green; context.font = "800 18px Arial"; context.fillText("PROPERTY", 90, 535); context.fillStyle = ink; context.font = "600 24px Arial"; wrapText(context, estimate.propertyAddress, 225, 535, 760, 28, 2);
+  roundedRect(context, 54, 612, 972, 292, 30, ink); context.textAlign = "center"; context.fillStyle = "#fff"; context.font = "800 28px Arial"; context.fillText("COMPLETE ROOF REPLACEMENT", 540, 685);
+  context.fillStyle = yellow; context.font = "900 112px Arial"; context.fillText(Number(estimate.finalSellingPrice).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }), 540, 815);
+  context.fillStyle = "#d7e1d5"; context.font = "600 22px Arial"; context.fillText("GAF Lifetime Architectural Shingles", 540, 863);
+  roundedRect(context, 54, 940, 972, 714, 30, "#fff"); context.textAlign = "left"; context.fillStyle = blue; context.font = "900 27px Arial"; context.fillText("INCLUDED IN YOUR ROOFMAX ONEPRICE™", 90, 1000); context.fillStyle = yellow; context.fillRect(90, 1022, 240, 7);
+  [INCLUDED.slice(0, 7), INCLUDED.slice(7)].forEach((items, column) => items.forEach((item, index) => { const x = column ? 565 : 90, y = 1082 + index * 76; context.beginPath(); context.arc(x + 14, y - 7, 14, 0, Math.PI * 2); context.fillStyle = green; context.fill(); context.fillStyle = "#fff"; context.font = "900 17px Arial"; context.textAlign = "center"; context.fillText("✓", x + 14, y - 1); context.textAlign = "left"; context.fillStyle = ink; context.font = "600 20px Arial"; wrapText(context, item, x + 42, y, 405, 25, 2); }));
+  context.textAlign = "center"; context.fillStyle = green; context.font = "800 24px Arial"; context.fillText("QUALITY MATERIALS. QUALITY WORKMANSHIP.", 540, 1594); context.fillText("EVERYTHING UPFRONT.", 540, 1628);
+  context.fillStyle = yellow; context.fillRect(0, 1695, 1080, 18); context.fillStyle = blue; context.fillRect(0, 1713, 1080, 207);
+  context.fillStyle = "#fff"; context.textAlign = "left"; context.font = "800 28px Arial"; context.fillText("FERNANDO GUERRERO", 54, 1772); context.font = "600 20px Arial"; context.fillText("RoofMax USA • Business Development", 54, 1808); context.fillStyle = yellow; context.font = "800 22px Arial"; context.fillText("(470) 900-0036", 54, 1851); context.fillStyle = "#fff"; context.font = "600 19px Arial"; context.fillText("info@roofmaxusa.com  •  www.roofmaxusa.com", 54, 1885);
+  context.textAlign = "right"; context.fillStyle = yellow; context.font = "900 32px Arial"; context.fillText("ROOFMAX ONEPRICE™", 1025, 1793); context.fillStyle = "#fff"; context.font = "600 17px Arial"; context.fillText("ONE ROOF. ONE PRICE. NO SURPRISES.", 1025, 1830);
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("The flyer image could not be prepared.")), "image/png"));
+}
+
+function blobBase64(blob: Blob) { return new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(",")[1] || ""); reader.onerror = reject; reader.readAsDataURL(blob); }); }
+function smsPhone(value: string) { const digits = String(value || "").replace(/\D/g, ""); if (digits.length === 10) return `+1${digits}`; if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`; return digits ? `+${digits}` : ""; }
+
+export function OnePriceFlyer({ estimate, customer, onClose }: { estimate: any; customer: any; onClose: () => void }) {
+  const [preview, setPreview] = useState(""), [busy, setBusy] = useState("preview"), [message, setMessage] = useState("");
+  const primaryPhone = (customer.phones || []).find((item: any) => item.isPrimary) || (customer.phones || [])[0] || (estimate.customerPhone ? { phone: estimate.customerPhone, dncFlag: false, tcpaFlag: false } : null), primaryEmail = (customer.emails || []).find((item: any) => item.isPrimary) || (customer.emails || [])[0], phoneBlocked = Boolean(primaryPhone?.dncFlag || primaryPhone?.tcpaFlag);
+  useEffect(() => { let url = "", active = true; createOnePriceFlyer(estimate).then(blob => { if (!active) return; url = URL.createObjectURL(blob); setPreview(url); }).catch(error => setMessage(error.message)).finally(() => setBusy("")); return () => { active = false; if (url) URL.revokeObjectURL(url); }; }, [estimate]);
+
+  async function downloadFlyer() { setBusy("download"); setMessage(""); try { const flyer = await createOnePriceFlyer(estimate), url = URL.createObjectURL(flyer), link = document.createElement("a"), property = String(estimate.propertyAddress || "estimate").split(",")[0].replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, ""); link.href = url; link.download = `RoofMax-OnePrice-${property || "estimate"}.png`; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); setMessage("Flyer image downloaded as a PNG. In Gmail, use Insert photo or paste the image directly into the email body."); } catch (error) { setMessage(error instanceof Error ? error.message : "The flyer image could not be downloaded."); } finally { setBusy(""); } }
+
+  async function sendEmail() { const gmailWindow = window.open("about:blank", "roofmax-gmail"); setBusy("email"); setMessage(""); try { const statusResponse = await fetch("/api/google/gmail/status", { cache: "no-store" }), status = await statusResponse.json() as { connected?: boolean }; if (!status.connected) { if (gmailWindow) gmailWindow.location.href = "/api/google/gmail/connect"; else window.location.href = "/api/google/gmail/connect"; setMessage("Connect your RoofMax Gmail account, then return and click Send Email again."); return; } const flyer = await createOnePriceFlyer(estimate), flyerBase64 = await blobBase64(flyer), to = primaryEmail?.email || estimate.customerEmail || "", subject = `${estimate.customerName} – ${estimate.propertyAddress}`, body = `Hello ${estimate.customerName},\n\nYour RoofMax OnePrice™ digital estimate is displayed below.`, response = await fetch("/api/google/gmail/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to, subject, body, flyerBase64 }) }), result = await response.json() as { reconnect?: boolean; error?: string; gmailUrl: string }; if (!response.ok) { if (result.reconnect && gmailWindow) gmailWindow.location.href = "/api/google/gmail/connect"; throw new Error(result.error || "Gmail draft could not be created."); } if (gmailWindow) gmailWindow.location.href = result.gmailUrl; else window.open(result.gmailUrl, "_blank"); setMessage("Gmail draft created with the OnePrice flyer displayed inline. Review it and press Send manually."); } catch (error) { if (gmailWindow && gmailWindow.location.href === "about:blank") gmailWindow.close(); setMessage(error instanceof Error ? error.message : "Gmail draft could not be created."); } finally { setBusy(""); } }
+  async function sendText() { if (!primaryPhone || phoneBlocked) return; setBusy("text"); setMessage(""); try { const flyer = await createOnePriceFlyer(estimate), url = URL.createObjectURL(flyer), link = document.createElement("a"), text = `${estimate.customerName} – ${String(estimate.propertyAddress).split(",")[0]}\nYour RoofMax OnePrice™ digital estimate is ready. — Fernando Guerrero, RoofMax USA, (470) 900-0036`, phone = smsPhone(primaryPhone.phone), isiPhone = /iPad|iPhone|iPod/i.test(navigator.userAgent), separator = isiPhone ? "&" : "?"; link.href = url; link.download = "RoofMax-OnePrice.png"; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); setMessage(`Flyer saved. Opening a text addressed to ${primaryPhone.phone}. Attach the saved RoofMax-OnePrice.png image, review, and press Send.`); window.location.href = `sms:${phone}${separator}body=${encodeURIComponent(text)}`; } catch (error) { setMessage(error instanceof Error ? error.message : "Text could not be prepared."); } finally { setBusy(""); } }
+  async function shareFlyer() { setBusy("share"); setMessage(""); try { const flyer = await createOnePriceFlyer(estimate), file = new File([flyer], "RoofMax-OnePrice.png", { type: "image/png" }), text = `${estimate.customerName} – ${String(estimate.propertyAddress).split(",")[0]}\nYour RoofMax OnePrice™ digital estimate is attached.`, data = { text, files: [file] }; if (!navigator.canShare?.(data)) throw new Error("Image sharing is not supported on this device. Use Send Text; the flyer will be saved for attachment."); await navigator.share(data); setMessage("Flyer shared. The phone controls recipient selection when sharing an image."); } catch (error) { if ((error as any)?.name !== "AbortError") setMessage(error instanceof Error ? error.message : "Flyer image could not be shared."); } finally { setBusy(""); } }
+  async function printPdf() { const pdfWindow = window.open("about:blank", "roofmax-oneprice-pdf"); setBusy("pdf"); setMessage(""); try { const response = await fetch("/api/proposal-pdf", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...estimate, scope: INCLUDED }) }); if (!response.ok) throw new Error("Printable PDF could not be generated."); const pdf = await response.blob(), url = URL.createObjectURL(pdf); if (pdfWindow) pdfWindow.location.href = url; else { const link = document.createElement("a"); link.href = url; link.download = `RoofMax-OnePrice-${String(estimate.propertyAddress).replace(/[^a-z0-9]+/gi, "-")}.pdf`; link.click(); } setTimeout(() => URL.revokeObjectURL(url), 60000); setMessage(pdfWindow ? "Printable PDF opened. Use the PDF viewer to print or download it." : "The printable PDF was downloaded because the preview window was blocked."); } catch (error) { pdfWindow?.close(); setMessage(error instanceof Error ? error.message : "Printable PDF could not be generated."); } finally { setBusy(""); } }
+
+  return <div className="oneprice-overlay" role="dialog" aria-modal="true" aria-label="RoofMax OnePrice digital flyer preview">
+    <button className="oneprice-backdrop" onClick={onClose} aria-label="Close flyer preview"/>
+    <div className="oneprice-panel">
+      <header><div><small>ROOFMAX ONEPRICE™</small><h3>Digital Flyer Preview</h3><span>{estimate.propertyAddress}</span></div><button onClick={onClose} aria-label="Close">×</button></header>
+      <div className="oneprice-toolbar">
+        <button onClick={downloadFlyer} disabled={busy !== ""}>{busy === "download" ? "Preparing…" : "Download Flyer Image"}</button>
+        <button onClick={sendEmail} disabled={busy !== "" || !(primaryEmail?.email || estimate.customerEmail)}>{busy === "email" ? "Preparing…" : "Send Email"}</button>
+        <button className="text-action" onClick={sendText} disabled={busy !== "" || !primaryPhone || phoneBlocked}>{busy === "text" ? "Preparing…" : "Send Text"}</button>
+        <button className="share-action" onClick={shareFlyer} disabled={busy !== ""}>{busy === "share" ? "Preparing…" : "Share Flyer Image"}</button>
+        <button onClick={printPdf} disabled={busy !== ""}>{busy === "pdf" ? "Preparing…" : "Print / Download PDF"}</button>
+        {phoneBlocked && <span>DNC/TCPA: text disabled</span>}
+      </div>
+      <div className="oneprice-preview">{preview ? <img src={preview} alt={`RoofMax OnePrice digital flyer for ${estimate.customerName}`}/> : <p>{message || "Creating flyer preview…"}</p>}</div>
+      {message && preview && <p className="oneprice-message">{message}</p>}
+      <footer>Send Text saves the flyer and opens a text addressed to the customer. Attach the saved PNG before sending. Share Flyer Image attaches the flyer, but your phone chooses the recipient. Nothing is sent automatically.</footer>
+    </div>
+  </div>;
+}

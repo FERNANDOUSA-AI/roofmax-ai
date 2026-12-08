@@ -1,0 +1,6 @@
+.top-quick-access{display:grid;grid-template-columns:repeat(8,minmax(86px,1fr));gap:10px;margin:0 0 18px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+.top-quick-access button{min-width:86px;height:78px;border:1px solid #deddf4;border-radius:12px;background:#fff;color:#17152b;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 5px 16px #1408ef0c}
+.top-quick-access button:hover,.top-quick-access button.active{border-color:var(--roofmax-yellow);background:var(--roofmax-blue);color:#fff}
+.top-quick-access i{display:grid;width:30px;height:30px;place-items:center;border-radius:9px;background:#efefff;color:var(--roofmax-blue);font-style:normal;font-size:16px;font-weight:900}
+.top-quick-access button:hover i,.top-quick-access button.active i{background:var(--roofmax-yellow);color:var(--roofmax-blue)}
+@media(max-width:700px){.top-quick-access{display:flex;margin-inline:-18px;padding:0 18px 8px;gap:8px}.top-quick-access button{flex:0 0 82px;height:72px;min-width:82px}.top-quick-access i{width:28px;height:28px}}

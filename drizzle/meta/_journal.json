@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  },
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "breakpoints": true,
+      "idx": 0,
+      "tag": "0000_roofmax_estimate_engine",
+      "version": "6",
+      "when": 1794666409000
+    },
+    {
+      "breakpoints": true,
+      "idx": 1,
+      "tag": "0001_waste_factor_18",
+      "version": "6",
+      "when": 1794666469000
+    },
+    {
+      "breakpoints": true,
+      "idx": 2,
+      "tag": "0002_roofmax_crm",
+      "version": "6",
+      "when": 1794666529000
+    },
+    {
+      "breakpoints": true,
+      "idx": 3,
+      "tag": "0003_secondary_homeowner",
+      "version": "6",
+      "when": 1794666589000
+    },
+    {
+      "breakpoints": true,
+      "idx": 4,
+      "tag": "0004_property_trash",
+      "version": "6",
+      "when": 1794666649000
+    },
+    {
+      "breakpoints": true,
+      "idx": 5,
+      "tag": "0005_property_trash_marker",
+      "version": "6",
+      "when": 1794666709000
+    },
+    {
+      "breakpoints": true,
+      "idx": 6,
+      "tag": "0006_customer_soft_delete",
+      "version": "6",
+      "when": 1794666769000
+    },
+    {
+      "breakpoints": true,
+      "idx": 7,
+      "tag": "0007_estimate_delivery",
+      "version": "6",
+      "when": 1794666829000
+    },
+    {
+      "breakpoints": true,
+      "idx": 8,
+      "tag": "0008_field_scouting",
+      "version": "6",
+      "when": 1794666889000
+    },
+    {
+      "breakpoints": true,
+      "idx": 9,
+      "tag": "0009_multi_building",
+      "version": "6",
+      "when": 1794666949000
+    },
+    {
+      "breakpoints": true,
+      "idx": 10,
+      "tag": "0010_tasks",
+      "version": "6",
+      "when": 1794667009000
+    },
+    {
+      "breakpoints": true,
+      "idx": 11,
+      "tag": "0011_unified_property_type",
+      "version": "6",
+      "when": 1794667069000
+    },
+    {
+      "breakpoints": true,
+      "idx": 12,
+      "tag": "0012_customer_damage_insurance",
+      "version": "6",
+      "when": 1794940800000
+    },
+    {
+      "breakpoints": true,
+      "idx": 13,
+      "tag": "0013_prospect_lifecycle",
+      "version": "6",
+      "when": 1794960000000
+    }
+  ],
+  "enums": {},
+  "id": "22ece3e8-3cff-497e-8a74-673363fac0bc",
+  "internal": {
+    "indexes": {}
+  },
+  "prevId": "677de432-d200-4aec-8366-43e86fc4288f",
+  "schemas": {},
+  "tables": {},
+  "version": "7"
+}

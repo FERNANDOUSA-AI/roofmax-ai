@@ -1,0 +1,17 @@
+{
+  "13117": {
+    "county": "Forsyth County",
+    "state": "GA",
+    "endpoint": "https://geo.forsythco.com/gis/rest/services/Public/Tax_Parcel/FeatureServer/0",
+    "fields": {
+      "livingSqft": "BLDGAREA",
+      "stories": "FLOORCOUNT",
+      "garage": null,
+      "yearBuilt": "RESYRBLT",
+      "siteAddress": "SITEADDRESS",
+      "parcelId": "PARCELID"
+    },
+    "source": "Forsyth County GA Tax Parcel (ArcGIS REST)",
+    "verified": "2026-11-16"
+  }
+}

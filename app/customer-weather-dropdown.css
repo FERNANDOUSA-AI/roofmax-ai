@@ -1,0 +1,27 @@
+.customer-weather-dropdown > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.customer-weather-dropdown > summary::-webkit-details-marker { display: none; }
+.customer-weather-dropdown > summary span { display: grid; gap: 4px; }
+.customer-weather-dropdown > summary b { color: #102d1d; font-size: 17px; }
+.customer-weather-dropdown > summary small { color: #6f7d73; font-size: 11px; }
+.customer-weather-dropdown > summary i {
+  color: #1c12e8;
+  font-size: 24px;
+  font-style: normal;
+  transition: transform .2s ease;
+}
+.customer-weather-dropdown[open] > summary i { transform: rotate(180deg); }
+.customer-weather-content { border-top: 1px solid #e3e9e2; padding-bottom: 1px; }
+.customer-weather-empty { margin: 0; padding: 20px 24px; color: #6f7d73; font-size: 12px; }
+
+@media (max-width: 760px) {
+  .customer-weather-dropdown > summary { padding: 16px 14px; }
+}

@@ -1,0 +1,50 @@
+.scouting-history {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.scouting-history span {
+  white-space: nowrap;
+}
+
+.scouting-history select {
+  height: 34px;
+  border: 1px solid #ffffff66;
+  border-radius: 7px;
+  background: #fff;
+  color: #1510bc;
+  padding: 0 9px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  .scouting-history {
+    min-width: 0;
+    flex: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 8px;
+  }
+
+  .scouting-history span {
+    font-size: 8px !important;
+  }
+
+  .scouting-history span b {
+    font-size: 13px !important;
+  }
+
+  .scouting-history select {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 28px;
+    font-size: 8px;
+  }
+
+  .scouting-modal > footer > button {
+    padding: 10px 8px;
+    white-space: nowrap;
+  }
+}

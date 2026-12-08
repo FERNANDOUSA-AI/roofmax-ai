@@ -1,0 +1,23 @@
+import { NextRequest,NextResponse } from "next/server";
+import { and,eq } from "drizzle-orm";
+import { ensureCrmSchema,getDb } from "../../../db";
+import { properties } from "../../../db/schema";
+import { processRoofAnalysis,type CanonicalProperty } from "../../roof-analysis-service";
+
+const message=(data:any,fallback:string)=>data?.error?.message||fallback;
+export async function POST(request:NextRequest){
+  try{
+    const key=process.env.GOOGLE_ROOF_API_KEY||process.env.GOOGLE_MAPS_API_KEY;if(!key)return NextResponse.json({error:"Google Maps Platform is not configured yet."},{status:503});
+    const body=await request.json() as {propertyId?:string;address?:string;placeId?:string;latitude?:number;longitude?:number;buildingCenter?:{latitude:number;longitude:number};buildingBoundingBox?:unknown};let selectedProperty:typeof properties.$inferSelect|undefined;
+    if(body.propertyId){const user=request.headers.get("oai-authenticated-user-id");if(!user)return NextResponse.json({error:"Authentication required."},{status:401});await ensureCrmSchema();[selectedProperty]=await getDb().select().from(properties).where(and(eq(properties.id,body.propertyId),eq(properties.createdBy,user)));if(!selectedProperty)return NextResponse.json({error:"Selected property not found."},{status:404})}
+    const input=(selectedProperty?.propertyAddress||body.address)?.trim();if(!input||input.length>280)return NextResponse.json({error:"Enter a valid property address."},{status:400});
+    const validationResponse=await fetch(`https://addressvalidation.googleapis.com/v1:validateAddress?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({address:{addressLines:[input]},enableUspsCass:true})}),validation=await validationResponse.json() as any;if(!validationResponse.ok)return NextResponse.json({error:message(validation,"Google could not validate this address.")},{status:validationResponse.status});
+    const result=validation.result,verdict=result?.verdict,validated=result?.geocode?.location,formattedAddress=result?.address?.formattedAddress;if(!validated?.latitude||!validated?.longitude||!formattedAddress)return NextResponse.json({error:"Google could not locate a rooftop for that address."},{status:422});if(verdict?.hasUnconfirmedComponents||result?.address?.unresolvedTokens?.length)return NextResponse.json({error:`Please refine the address. Google suggested: ${formattedAddress}`},{status:422});
+    const latitude=Number(selectedProperty?.latitude??body.latitude),longitude=Number(selectedProperty?.longitude??body.longitude),location=Number.isFinite(latitude)&&Number.isFinite(longitude)?{latitude,longitude}:validated;
+    const canonical:CanonicalProperty={placeId:body.placeId||selectedProperty?.googlePlaceId||null,formattedAddress,latitude:location.latitude,longitude:location.longitude,buildingCenter:body.buildingCenter||null,buildingBoundingBox:body.buildingBoundingBox||null},analysis=await processRoofAnalysis(canonical,key);
+    console.info("Google Solar Building Insights keys",{propertyId:selectedProperty?.id||null,address:formattedAddress,keys:analysis.returnedKeys});
+    if(selectedProperty){const now=new Date().toISOString();await getDb().update(properties).set({measuredRoofSqFt:analysis.sqft,roofingSquares:analysis.measuredSquares,roofAreaMeters2:Math.round(analysis.roofAreaM2*100)/100,materialSquares:analysis.materialSquares,pitchDegrees:Math.round(analysis.weightedPitch*10)/10,pitchRatio:`${analysis.pitchRise}/12`,imageryQuality:analysis.solar.imageryQuality||null,imageryProcessedDate:analysis.solar.imageryProcessedDate?JSON.stringify(analysis.solar.imageryProcessedDate):selectedProperty.imageryProcessedDate,measurementDetailsJson:JSON.stringify(analysis.measurementDetails),buildingInsightsJson:JSON.stringify(analysis.solar),buildingInsightsKeysJson:JSON.stringify(analysis.returnedKeys),measurementStatus:"COMPLETE",dateAnalyzed:now,updatedAt:now}).where(eq(properties.id,selectedProperty.id))}
+    const center=analysis.canonicalProperty.buildingCenter||location;
+    return NextResponse.json({address:formattedAddress,location:center,canonicalProperty:analysis.canonicalProperty,validation:{granularity:verdict?.validationGranularity||"UNKNOWN",complete:!verdict?.hasUnconfirmedComponents},roof:analysis.roof,materials:analysis.materials,mapImageUrl:`/api/property-image?lat=${encodeURIComponent(center.latitude)}&lng=${encodeURIComponent(center.longitude)}&zoom=20`});
+  }catch(error){const status=Number((error as any)?.status)||500;console.error("Roof analysis failed",error);return NextResponse.json({error:error instanceof Error?error.message:"Roof analysis could not be completed. Please try again."},{status})}
+}
